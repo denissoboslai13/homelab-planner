@@ -1,0 +1,15 @@
+services:
+  planner:
+    build: .
+    container_name: planner
+    restart: unless-stopped
+    ports:
+      - "${TS_IP:-127.0.0.1}:8098:8000"
+    volumes:
+      - ./data:/data
+    environment:
+      TZ: ${TZ:-Europe/Bratislava}
+      NTFY_URL: ${NTFY_URL:-}
+      APP_URL: ${APP_URL:-http://m900:8098}
+      REMINDER_HOUR: ${REMINDER_HOUR:-9}
+      DB_PATH: /data/planner.db
