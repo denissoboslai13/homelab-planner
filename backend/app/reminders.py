@@ -1,4 +1,5 @@
 import asyncio
+import base64
 from datetime import date, datetime, timedelta
 import logging
 import os
@@ -58,13 +59,23 @@ def format_due_phrase(days_before: int, target_date: str) -> str:
     return f"due in {days_before} days ({target_date})"
 
 
+def encode_rfc2047(value: str) -> str:
+    clean = " ".join(value.splitlines()).strip()
+    try:
+        clean.encode("ascii")
+        return clean
+    except UnicodeEncodeError:
+        encoded = base64.b64encode(clean.encode("utf-8")).decode("ascii")
+        return f"=?UTF-8?B?{encoded}?="
+
+
 async def post_ntfy(title: str, body: str, tags: str = "calendar") -> None:
     ntfy_url = get_ntfy_url()
     if not ntfy_url:
         raise RuntimeError("NTFY_URL is not configured")
 
     headers = {
-        "Title": title,
+        "Title": encode_rfc2047(title),
         "Click": get_app_url(),
         "Tags": tags,
     }
